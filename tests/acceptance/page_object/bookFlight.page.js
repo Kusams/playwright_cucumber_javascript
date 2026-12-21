@@ -1,7 +1,6 @@
 const {expect} = require("chai");
 
 const {test} = require('@playwright/test');
-const testData = require('../support/test_data.json');
 
 async function waitForLoadingTheElement(timeOut){
     await setTimeout(() => {console.log("waited for "+timeOut+ "seconds")}, timeOut);

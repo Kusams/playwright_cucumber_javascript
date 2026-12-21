@@ -7,7 +7,7 @@
     "clean": "rm -rf report",
     "removeVideos": "rm -rf videos",
     "removeScreenshots": "rm -rf screenshots",
-    "test": "cucumber-js --parallel 2 -f json:build/json/cucumber_report.json && node report.js && cat build/json/cucumber_report.json | npx cucumber-junit > build/report/junitreport.xml"
+    "test": "cucumber-js --parallel 2 -f json:build/json/cucumber_report.json && node report.js && cat build/json/cucumber_report.json"
   },
   "repository": {
     "type": "git",
@@ -17,10 +17,8 @@
   "license": "ISC",
   "devDependencies": {
     "chai": "^4.3.6",
-    "cucumber-junit": "^1.5.0",
-    "cucumberjs-junitxml": "^1.0.0",
-    "playwright": "^1.9.1",
-    "ua-parser-js": "^1.0.2"
+    "playwright": "^1.61.0",
+    "ua-parser-js": "^1.0.41"
   },
   "keywords": [
     "playwright",
@@ -32,14 +30,13 @@
     "javascript"
   ],
   "dependencies": {
-    "@cucumber/cucumber": "^8.1.2",
-    "@playwright/test": "^1.21.1",
-    "cucumber-html-reporter": "^5.5.0",
-    "fs": "^0.0.1-security",
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.61.0",
     "mkdirp": "^1.0.4",
-    "multiple-cucumber-html-reporter": "^1.20.0",
-    "node-fetch": "^2.6.1",
-    "rimraf": "^3.0.2",
-    "write-json-file": "^5.0.0"
+    "multiple-cucumber-html-reporter": "^4.7.1",
+    "rimraf": "^6.1.6"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
   }
 }

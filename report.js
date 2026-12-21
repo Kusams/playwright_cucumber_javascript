@@ -20,8 +20,8 @@ const browserCaps = require('./browserCaps/browserCapValues.json')
 // }
 // reporter.generate(options)
 
-const report = require('multiple-cucumber-html-reporter');
-report.generate({
+// v4 of the reporter is ESM-only, so it cannot be loaded with require()
+import('multiple-cucumber-html-reporter').then((report) => report.generate({
     displayDuration: true,
     testFailureIgnore: false,
     jsonDir: ('build/json'),
@@ -32,6 +32,9 @@ report.generate({
             version: browserCaps.browserVersion
         },
         device: 'Local test machine',
+        // The reporter otherwise embeds the OS username and machine hostname in every page
+        username: 'redacted',
+        hostname: 'redacted',
         platform: {
             name: browserCaps.osName,
             version: browserCaps.osVersion
@@ -47,6 +50,7 @@ report.generate({
             {label: 'Execution End Time', value: new Date().toLocaleTimeString()}
         ]
     }
+})).catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
 });
-
-
