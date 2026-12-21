@@ -19,3 +19,8 @@ Define the scripts in package.json as follows :
   }
 ```
 Execute the tests from command line `npm test`
+
+## Credentials
+
+Copy `tests/acceptance/support/credentials.example.json` to `credentials.json` (git-ignored) and fill it in,
+or set `CUSTOMER_USERNAME` / `CUSTOMER_PASSWORD` (and `EMPLOYER_*`, `INVESTOR_*`) on CI.

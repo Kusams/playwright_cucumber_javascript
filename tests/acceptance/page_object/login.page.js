@@ -1,13 +1,22 @@
 const {expect} = require("chai");
 
 const {test} = require('@playwright/test');
-const testData = require('../support/test_data.json')
-getUsername = function (typeOfLogin) {
-    return testData[typeOfLogin].Username;
-};
-getPassword = function (typeOfLogin) {
-    return testData[typeOfLogin].Password;
-};
+const fs = require('fs');
+const path = require('path');
+
+// Credentials come from <TYPE>_USERNAME / <TYPE>_PASSWORD variables (CI) or the git-ignored
+// tests/acceptance/support/credentials.json (see credentials.example.json), never from the repo.
+const credentialsFile = path.join(__dirname, '../support/credentials.json');
+
+function getCredential(typeOfLogin, field) {
+    const variable = `${typeOfLogin}_${field}`.toUpperCase();
+    const stored = fs.existsSync(credentialsFile) ? JSON.parse(fs.readFileSync(credentialsFile, 'utf8')) : {};
+    const value = process.env[variable] || (stored[typeOfLogin] || {})[field];
+    if (!value) {
+        throw new Error(`Missing ${variable}; see credentials.example.json`);
+    }
+    return value;
+}
 
 async function waitForLoadingTheElement(timeOut){
     await setTimeout(() => {console.log("waited for "+timeOut+ "seconds")}, timeOut);
@@ -37,19 +46,15 @@ exports.LoginPage = class LoginPage {
     }
 
     async login(typeOfLogin) {
-        await page.locator('input[name="userName"]').fill(getUsername(typeOfLogin));
-        await page.locator('input[name="password"]').fill(getPassword(typeOfLogin));
+        await page.locator('input[name="userName"]').fill(getCredential(typeOfLogin, 'Username'));
+        await page.locator('input[name="password"]').fill(getCredential(typeOfLogin, 'Password'));
         await page.locator('text=Submit').click();
     }
 
-    async homePageDisplayed(typeOfLogin) {
-        if (typeOfLogin === 'employer') {
+    async homePageDisplayed() {
              const successfullLoginMessage = page.locator('text=Login Successfully');
             // //await page.waitForLoadState('networkidle'); // This resolves after 'networkidle'
             await successfullLoginMessage.waitFor();
-        }
-        else {
 
-        }
     }
 }

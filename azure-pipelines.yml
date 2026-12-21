@@ -4,13 +4,14 @@ trigger:
 pool:
   vmImage: 'ubuntu-latest'
 
-container: mcr.microsoft.com/playwright:bionic
+# Keep this tag in step with the playwright version in package-lock.json
+container: mcr.microsoft.com/playwright:v1.66.1-noble
 
 steps:
 
   - script: |
-      npm install
-    displayName: 'npm install'
+      npm ci
+    displayName: 'npm ci'
 
   - script: |
       npm run test

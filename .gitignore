@@ -71,3 +71,6 @@ typings/
 .report/*.log
 .report/*.json
 .report/*.xml
+
+# Login credentials
+tests/acceptance/support/credentials.json

@@ -1,4 +1,4 @@
-const {BeforeAll, Before, AfterAll, After, setDefaultTimeout, HookScenarioResult, Status ,world} = require ('@cucumber/cucumber')
+const {BeforeAll, Before, AfterAll, After, setDefaultTimeout, HookScenarioResult, Status ,world, BeforeStep, AfterStep,HookParallelMode} = require ('@cucumber/cucumber')
 const { Browser , chromium , playwright , browser , firefox ,webkit } = require('playwright');
 const fs = require ('fs')
 const path = require('path');
@@ -13,10 +13,11 @@ setDefaultTimeout(60000)
 
 // Launch options.
 const options = {
-    headless: false,
+    headless: true,
     slowMo: 100,
     video: "off",
     trace: "on-first-retry",
+    fullyParallel: true,
 
 };
 
@@ -26,15 +27,8 @@ BeforeAll(async function () {
     global.browser = await { chromium, webkit, firefox }[browserName].launch({
         headless: true,
         slowMo: 50,
+        fullyParallel: true,
     })
-})
-
-AfterAll(async () => {
-    await global.browser.close();
-});
-
-// Create a fresh browser context for each test.
-Before(async () => {
     global.context = await global.browser.newContext({
         viewport: {
             width: 1660,
@@ -45,16 +39,8 @@ Before(async () => {
         }
     });
     global.page = await global.context.newPage();
-});
-
-// async function writeJsonFile(json, plan) {
-//
-// }
-
-Before(async () => {
     const getUA = await global.page.evaluate(() => navigator.userAgent);
     const userAgentInfo = uaParser(getUA);
-    const browserName = userAgentInfo.browser.name;
     const browserCapValues = {
         browserName: userAgentInfo.browser.name,
         browserVersion: userAgentInfo.browser.version,
@@ -62,14 +48,16 @@ Before(async () => {
         osVersion: userAgentInfo.os.version
     };
     await fs.writeFileSync('browserCaps/browserCapValues.json', JSON.stringify(browserCapValues));
+
+
 })
 
-
-// close the page and context after each test.
-After(async () => {
+AfterAll(async () => {
     await global.page.close();
     await global.context.close();
+    await global.browser.close();
 });
+
 
 After(async function (scenario) {
     if (scenario.result.status === Status.FAILED) {
@@ -80,7 +68,6 @@ After(async function (scenario) {
         const videoName = await page.video().path()
         fs.rename(videoName, 'videos/' + scenario.pickle.name + '.webm', (async () => await console.log('Video Taken')))
     }
-    await global.page.close();
 })
 
 Before(async function(){
